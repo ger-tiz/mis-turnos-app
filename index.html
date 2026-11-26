@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Mis turnos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turnos"><meta name="theme-color" content="#1f2a37">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--tx:#18212b;--mu:#667585;--ln:#dde3e9;--m:#f0b429;--t:#1f9d8b;--n:#3b3f9e;--d:#cfd6dd;--h:#d6336c;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1419;--card:#18212b;--tx:#e9eef3;--mu:#93a1b0;--ln:#2a3541;--d:#34414e;--h:#ff6b9a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1419;--card:#18212b;--tx:#e9eef3;--mu:#93a1b0;--ln:#2a3541;--d:#34414e;--h:#ff6b9a;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto;padding:14px 14px 40px}
+#hoy{border-radius:22px;padding:22px 20px;color:#fff;background:var(--d)}
+#hoy small{opacity:.85;font-size:14px}#hoy h1{margin:4px 0 2px;font-size:42px;line-height:1.05;letter-spacing:-.02em}
+#hoy p{margin:0;font-size:15px;opacity:.95}
+.k-m{background:var(--m)!important;color:#2b2100!important}.k-t{background:var(--t)!important;color:#fff!important}.k-n{background:var(--n)!important;color:#fff!important}.k-d{background:var(--d)!important;color:var(--tx)!important}
+#nav{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+#nav b{font-size:19px;text-transform:capitalize}
+button,select,input{font:inherit;color:inherit}
+.bt{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px 14px;min-width:44px;min-height:44px;cursor:pointer}
+#g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.w{text-align:center;font-size:12px;color:var(--mu);padding:4px 0}
+.c{position:relative;aspect-ratio:1/1.08;border-radius:10px;border:2px solid transparent;padding:4px 5px;font-size:15px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left}
+.c i{font-style:normal;font-size:11px;font-weight:600;opacity:.9}
+.c.h::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--h);box-shadow:0 0 0 2px var(--card)}
+.c.x{opacity:.35;pointer-events:none}.c.s{border-color:var(--tx)}.c.hoy{outline:3px solid var(--h);outline-offset:1px}
+.pn{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-top:12px}
+.pn h2{margin:0 0 6px;font-size:16px}.pn p{margin:4px 0;color:var(--mu);font-size:14px}
+.lg{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:13px;color:var(--mu)}
+.lg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.hl{display:flex;gap:8px;font-size:14px;margin:4px 0}.hl b{min-width:26px}
+.hl.nl b{color:var(--mu)}
+.r{display:flex;flex-direction:column;gap:8px;margin-top:8px}.r input,.r select{padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);min-height:44px}
+.pri{background:var(--tx);color:var(--bg);border:0;border-radius:12px;padding:12px;font-weight:600;min-height:44px}
+</style></head><body>
+<div id="hoy"></div>
+<div id="nav"><button class="bt" id="pv" aria-label="Mes anterior">‹</button><b id="mt"></b><button class="bt" id="nx" aria-label="Mes siguiente">›</button></div>
+<div id="g"></div>
+<div class="lg"><span style="--c:var(--m)">Mañana</span><span style="--c:var(--t)">Tarde</span><span style="--c:var(--n)">Noche</span><span style="--c:var(--d)">Descanso</span><span style="--c:var(--h)">Feriado</span></div>
+<div class="pn" id="dt"></div>
+<div class="pn" id="fl"></div>
+<div class="pn" id="rs"></div>
+<div class="pn"><div class="r" style="flex-direction:row"><button class="pri" id="eb" style="flex:1">Descargar resumen</button><button class="bt" id="sb" style="flex:1">Compartir</button></div><p id="em"></p><textarea id="ex" readonly rows="10" style="display:none;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:13px/1.4 ui-monospace,monospace"></textarea></div>
+<div class="pn" id="hs"></div>
+<div class="pn"><h2>Ajustar mi turno</h2><p>Si el cronograma se corre, indicá qué turno tenés en una fecha.</p>
+<div class="r"><input type="date" id="fd"><select id="fs"></select><button class="pri" id="sv">Guardar</button><button class="bt" id="hb">Volver a hoy</button></div></div>
+<p style="color:var(--mu);font-size:12px;margin:14px 2px">Los puentes turísticos solo están cargados para 2026. En años siguientes, revisá si el Gobierno decreta nuevos días no laborables.</p>
+<script>
+const MN=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],DN=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const dn=(y,m,d)=>Math.round(Date.UTC(y,m,d)/864e5);
+let A={n:dn(2026,10,26),p:1};
+try{const s=JSON.parse(localStorage.getItem("cal-turnos"));if(s&&Number.isFinite(s.n)&&Number.isFinite(s.p))A=s}catch(e){}
+const pos=n=>(((n-A.n+A.p)%28)+28)%28;
+function kind(p){
+ if(p<7)return{k:"m",l:"Mañana",d:p+1,s:"día "+(p+1)+" de 7 · 5 a 13 h"};
+ if(p<8)return{k:"d",l:"Descanso",d:0,s:"después de mañana"};
+ if(p<15)return{k:"t",l:"Tarde",d:p-7,s:"día "+(p-7)+" de 7 · 13 a 21 h"};
+ if(p<16)return{k:"d",l:"Descanso",d:0,s:"después de tarde"};
+ if(p<23)return{k:"n",l:"Noche",d:p-15,s:"día "+(p-15)+" de 7 · 21 a 5 h"};
+ return{k:"d",l:"Descanso",d:0,s:"después de noche, día "+(p-22)+" de 5"}}
+const HC={};
+function hol(y){if(HC[y])return HC[y];const h={};
+ const add=(m,d,n,t)=>{const k=m+"-"+d;if(h[k]){h[k].n+=" / "+n;if(!t)h[k].t=0}else h[k]={n,t:t?1:0}};
+ const mv=(m,d,n)=>{const w=new Date(Date.UTC(y,m,d)).getUTCDay();let e=d;if(w==2||w==3)e=d-(w-1);else if(w==4||w==5)e=d+(8-w);const x=new Date(Date.UTC(y,m,e));add(x.getUTCMonth(),x.getUTCDate(),n)};
+ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),H=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-H-k)%7,mm=Math.floor((a+11*H+22*l)/451),q=H+l-7*mm+114;
+ const E=Date.UTC(y,Math.floor(q/31)-1,(q%31)+1);
+ const eo=(o,n,t)=>{const x=new Date(E+o*864e5);add(x.getUTCMonth(),x.getUTCDate(),n,t)};
+ eo(-48,"Carnaval");eo(-47,"Carnaval");eo(-3,"Jueves Santo (no laborable)",1);eo(-2,"Viernes Santo");
+ add(0,1,"Año Nuevo");add(2,24,"Día de la Memoria");add(3,2,"Día de Malvinas");add(4,1,"Día del Trabajador");add(4,25,"Revolución de Mayo");
+ mv(5,17,"Paso a la Inmortalidad del Gral. Güemes");add(5,20,"Día de la Bandera");add(6,9,"Día de la Independencia");
+ mv(7,17,"Paso a la Inmortalidad del Gral. San Martín");mv(9,12,"Respeto a la Diversidad Cultural");mv(10,20,"Soberanía Nacional");
+ add(11,8,"Inmaculada Concepción");add(11,25,"Navidad");
+ if(y==2026){add(2,23,"Día no laborable con fines turísticos",1);add(6,10,"Día no laborable con fines turísticos",1);add(11,7,"Día no laborable con fines turísticos",1)}
+ return HC[y]=h}
+const hd=(y,m,d)=>hol(y)[m+"-"+d];
+const $=s=>document.querySelector(s);
+const T=new Date(),ty=T.getFullYear(),tm=T.getMonth(),td=T.getDate();
+let V={y:ty,m:tm},S={y:ty,m:tm,d:td};
+const fmt=(y,m,d)=>DN[new Date(y,m,d).getDay()]+" "+d+" de "+MN[m]+" de "+y;
+function det(){const{y,m,d}=S,K=kind(pos(dn(y,m,d))),h=hd(y,m,d);
+ $("#dt").innerHTML="<h2>"+fmt(y,m,d)+"</h2><p style=\"color:var(--tx);font-size:16px\"><b>"+K.l+"</b> · "+K.s+"</p>"+(h?"<p style=\"color:var(--h)\">"+(h.t?"Día no laborable: ":"Feriado: ")+h.n+"</p>":"")+xui()}
+function hoy(){const K=kind(pos(dn(ty,tm,td))),h=hd(ty,tm,td),el=$("#hoy");el.className="k-"+K.k;
+ el.innerHTML="<small>Hoy, "+fmt(ty,tm,td)+"</small><h1>"+K.l+"</h1><p>"+K.s+(h?" · "+h.n:"")+"</p>"}
+function cal(){const{y,m}=V;$("#mt").textContent=MN[m]+" "+y;let s="";
+ ["L","M","M","J","V","S","D"].forEach(x=>s+="<div class=w>"+x+"</div>");
+ const off=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+ for(let i=0;i<off;i++)s+="<div></div>";
+ for(let d=1;d<=nd;d++){const K=kind(pos(dn(y,m,d))),h=hd(y,m,d);
+  s+="<button class=\"c k-"+K.k+(h?" h":"")+(y==S.y&&m==S.m&&d==S.d?" s":"")+(y==ty&&m==tm&&d==td?" hoy":"")+"\" data-d="+d+" aria-label=\""+fmt(y,m,d)+", "+K.l+(h?", "+h.n:"")+"\">"+d+"<i>"+K.l[0]+(K.d?K.d:"")+(xh(y,m,d)?" +"+xh(y,m,d):"")+"</i></button>"}
+ $("#g").innerHTML=s;
+ const hs=hol(y);let L="";
+ Object.keys(hs).map(k=>k.split("-").map(Number)).filter(k=>k[0]==m).sort((a,b)=>a[1]-b[1]).forEach(k=>{const h=hs[k[0]+"-"+k[1]];L+="<div class=\"hl"+(h.t?" nl":"")+"\"><b>"+k[1]+"</b><span>"+h.n+(h.t?" (no laborable)":"")+"</span></div>"});
+ $("#fl").innerHTML="<h2>Feriados de "+MN[m]+"</h2>"+(L||"<p>No hay feriados este mes.</p>");res2();snap();det()}
+let X={};try{const s=JSON.parse(localStorage.getItem("ext-turnos"));if(s&&typeof s=="object")X=s}catch(err){}
+const xk=(y,m,d)=>y+"-"+m+"-"+d,xh=(y,m,d)=>Math.round(Number(X[xk(y,m,d)]))||0;
+function xui(){const v=xh(S.y,S.m,S.d);return "<div class=r style=\"flex-direction:row;align-items:center;flex-wrap:wrap\"><label for=xi style=\"font-size:14px\">Horas extras</label><input id=xi type=number min=0 max=24 step=1 inputmode=numeric value=\""+(v||"")+"\" placeholder=0 style=\"width:90px\"><button class=pri id=xs style=\"padding:10px 16px\">Guardar</button></div>"}
+$("#dt").onclick=e=>{if(e.target.id!="xs")return;const v=parseInt($("#xi").value,10),k=xk(S.y,S.m,S.d);if(v>0&&v<=24)X[k]=v;else delete X[k];try{localStorage.setItem("ext-turnos",JSON.stringify(X))}catch(err){}cal()};
+function xl(y=V.y,m=V.m){const nd=new Date(y,m+1,0).getDate(),L=[],c={m:0,t:0,n:0,d:0},hw=[],nl=[];let E=0,F=0;
+ for(let d=1;d<=nd;d++){const e=xh(y,m,d),K=kind(pos(dn(y,m,d))),h=hd(y,m,d);c[K.k]++;if(h&&K.k!="d")(h.t?nl:hw).push(d);if(e){E+=e;if(h)F+=e;L.push({d,e,h})}}
+ return{E,F,L,c,hw,nl}}
+function mkTxt(y,m){const{E,F,L,c,hw,nl}=xl(y,m);let s="Resumen de "+MN[m]+" "+y+"\nDías trabajados: "+(c.m+c.t+c.n)+" (mañana "+c.m+", tarde "+c.t+", noche "+c.n+")\nDías de descanso: "+c.d+"\nFeriados trabajados: "+hw.length+(hw.length?" (día "+hw.join(", ")+")":"")+(nl.length?"\nDías no laborables trabajados: "+nl.length+" (día "+nl.join(", ")+")":"")+"\nHoras extras: "+E+" h"+(F?" ("+F+" h en feriados o no laborables)":"");
+ if(L.length)s+="\nDetalle de extras:\n"+L.map(x=>"- día "+x.d+": "+x.e+" h"+(x.h?" ("+x.h.n+(x.h.t?", no laborable":"")+")":"")).join("\n");return s}
+async function share(t){$("#ex").value=t;$("#ex").style.display="block";$("#em").textContent="";
+ try{if(navigator.share){await navigator.share({title:"Resumen de turnos",text:t});return}}catch(err){if(err&&err.name=="AbortError")return}
+ try{await navigator.clipboard.writeText(t);$("#em").textContent="Resumen copiado. Pegalo donde quieras."}catch(err){$("#ex").select();$("#em").textContent="Mantené apretado el texto para copiarlo."}}
+async function dl(t,y,m){const f="resumen-turnos-"+y+"-"+String(m+1).padStart(2,"0")+".txt";$("#em").textContent="";
+ try{const D=window.claude?await claude.use("downloads"):null;if(!D){const u=URL.createObjectURL(new Blob([t],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$("#em").textContent="Resumen descargado: "+f;return}await D.save({filename:f,data:t});$("#em").textContent="Resumen enviado a la carpeta de Descargas: "+f}
+ catch(err){if(err&&err.code=="declined")return;await share(t)}}
+let HS={};try{const s=JSON.parse(localStorage.getItem("hist-turnos"));if(s&&typeof s=="object")HS=s}catch(err){}
+function snap(){const k=V.y+"-"+V.m,{E}=xl();if(E)HS[k]={y:V.y,m:V.m,e:E,t:mkTxt(V.y,V.m)};else delete HS[k];
+ try{localStorage.setItem("hist-turnos",JSON.stringify(HS))}catch(err){}hist()}
+function hist(){const ks=Object.keys(HS).sort((a,b)=>HS[b].y-HS[a].y||HS[b].m-HS[a].m);
+ $("#hs").innerHTML="<h2>Resúmenes guardados</h2>"+(ks.length?ks.map(k=>"<div class=hl style=\"align-items:center\"><span style=\"flex:1;text-transform:capitalize\">"+MN[HS[k].m]+" "+HS[k].y+" · "+HS[k].e+" h extras</span><button class=bt data-v=\""+k+"\">Ver</button><button class=bt data-d=\""+k+"\">Descargar</button></div>").join(""):"<p>Se guardan solos en el teléfono cuando cargás horas extras.</p>")}
+$("#hs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.v||b.dataset.d,r=HS[k];if(!r)return;
+ if(b.dataset.v){$("#ex").value=r.t;$("#ex").style.display="block";$("#em").textContent="";$("#ex").scrollIntoView({block:"center"})}else dl(r.t,r.y,r.m)};
+$("#eb").onclick=()=>dl(mkTxt(V.y,V.m),V.y,V.m);$("#sb").onclick=()=>share(mkTxt(V.y,V.m));
+function res2(){const{E,F,L,c,hw,nl}=xl(),r=(b,t)=>"<div class=hl><b style=\"min-width:52px\">"+b+"</b><span>"+t+"</span></div>";
+ $("#rs").innerHTML="<h2>Resumen de "+MN[V.m]+"</h2>"+r(c.m+c.t+c.n,"días trabajados (mañana "+c.m+", tarde "+c.t+", noche "+c.n+")")+r(c.d,"días de descanso")+r(hw.length,"feriados trabajados"+(hw.length?": día "+hw.join(", "):""))+(nl.length?r(nl.length,"días no laborables trabajados: día "+nl.join(", ")):"")+r(E+" h","horas extras en el mes")+(F?r(F+" h","en feriados o no laborables"):"")+(L.length?L.map(x=>r(x.e+" h","día "+x.d+(x.h?" · "+x.h.n:""))).join(""):"<p>Todavía no cargaste horas extras este mes. Tocá un día para cargarlas.</p>")}
+$("#g").onclick=e=>{const b=e.target.closest(".c");if(b){S={y:V.y,m:V.m,d:+b.dataset.d};cal()}};
+const go=n=>{$("#ex").style.display="none";$("#em").textContent="";V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}cal()};
+$("#pv").onclick=()=>go(-1);$("#nx").onclick=()=>go(1);
+let o="";for(let p=0;p<28;p++){const K=kind(p);o+="<option value="+p+">"+K.l+" — "+K.s+"</option>"}
+$("#fs").innerHTML=o;$("#fd").value=ty+"-"+String(tm+1).padStart(2,"0")+"-"+String(td).padStart(2,"0");$("#fs").value=pos(dn(ty,tm,td));
+$("#sv").onclick=()=>{const v=$("#fd").value.split("-").map(Number);if(v.length<3||!v[0])return;
+ A={n:dn(v[0],v[1]-1,v[2]),p:+$("#fs").value};try{localStorage.setItem("cal-turnos",JSON.stringify(A))}catch(e){}hoy();cal()};
+$("#hb").onclick=()=>{V={y:ty,m:tm};S={y:ty,m:tm,d:td};cal();scrollTo(0,0)};
+hoy();cal();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
